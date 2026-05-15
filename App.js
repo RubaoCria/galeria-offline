@@ -1,20 +1,43 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, ActivityIndicator } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+
+import { initDatabase } from './src/db/database';
+import GalleryScreen from './src/screens/GalleryScreen';
+import AddPhotoScreen from './src/screens/AddPhotoScreen';
+import MapScreen from './src/screens/MapScreen';
+
+const Tab = createBottomTabNavigator();
 
 export default function App() {
+  const [dbReady, setDbReady] = useState(false);
+
+  useEffect(() => {
+    try {
+      initDatabase();
+      setDbReady(true);
+    } catch (e) {
+      console.error("Erro ao iniciar o app:", e);
+    }
+  }, []);
+
+  if (!dbReady) {
+    return (
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color="#0000ff" />
+        <Text>Preparando a persistência local...</Text>
+      </View>
+    );
+  }
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <NavigationContainer>
+      <Tab.Navigator initialRouteName="Adicionar">
+        <Tab.Screen name="Galeria" component={GalleryScreen} />
+        <Tab.Screen name="Adicionar" component={AddPhotoScreen} />
+        <Tab.Screen name="Mapa" component={MapScreen} />
+      </Tab.Navigator>
+    </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
